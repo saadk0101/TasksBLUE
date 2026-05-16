@@ -1,0 +1,1754 @@
+
+<!--1111111-->
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSO Phase 2 Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:20px 14px}
+.container{max-width:1150px;margin:0 auto}
+.page-title{font-size:21px;font-weight:600;margin-bottom:2px; color: #0e2e4d;}
+.page-sub{font-size:12px;color:#888;margin-bottom:10px}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:14px;font-weight:500}
+.sync-pill .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.s-live{background:#EAF3DE;color:#27500A}.s-live .dot{background:#27500A}
+.s-saving{background:#FAEEDA;color:#7A4500}.s-saving .dot{background:#F09000;animation:pulse 1s infinite}
+.s-err{background:#FCEBEB;color:#791F1F}.s-err .dot{background:#C0392B}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-bottom:16px}
+.stat{background:#fff;border:0.5px solid #e0e0da;border-radius:9px;padding:11px 14px}
+.stat-label{font-size:10px;color:#888;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.stat-val{font-size:22px;font-weight:700}
+.v-done{color:#27500A}.v-inprog{color:#7A4500}.v-pend{color:#791F1F}.v-total{color:#1a1a1a}
+.prog-outer{height:5px;background:#e8e8e2;border-radius:10px;overflow:hidden;margin-bottom:5px}
+.prog-inner{height:100%;background:#254ca0;border-radius:10px;transition:.5s}
+.prog-label{font-size:12px;color:#888;margin-bottom:14px}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fbtn{font-size:12px;padding:4px 13px;border-radius:20px;border:0.5px solid #ccc;background:#fff;cursor:pointer;color:#555;font-family:inherit}
+.fbtn.active{background:#4d6cdc;color:#fff;border-color:#edecf2}
+.search{flex:1;min-width:140px}
+.search input{width:100%;padding:5px 12px;border:0.5px solid #ddd;border-radius:20px;font-size:12px;font-family:inherit;background:#fff}
+.card{background:#fff;border:0.5px solid #e0e0da;border-radius:11px;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fafaf8;padding:8px 10px;text-align:left;font-weight:500;font-size:11px;color:#888;border-bottom:0.5px solid #ebebE5;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:0.5px solid #f2f2ec;vertical-align:middle}
+tr.task-row:hover td{background:#fafaf8}
+tr.edit-row td{background:#fffdf4}
+tr.sub-row td{background:#f8f8f6;border-bottom:0.5px solid #eeeeE8}
+tr.sub-row:hover td{background:#f2f2ef}
+tr.sub-edit-row td{background:#fffdf4}
+tr.sub-add-row td{background:#f0f7ff}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.b-done{background:#EAF3DE;color:#27500A}
+.b-inprog{background:#FAEEDA;color:#7A4500}
+.b-pending{background:#FCEBEB;color:#791F1F}
+.b-deployed{background:#E1F5EE;color:#085041}
+.b-testing{background:#E6F1FB;color:#0C447C}
+.b-notstarted{background:#f0f0ec;color:#444}
+.b-na{background:#f0f0ec;color:#888}
+.sno{font-size:11px;color:#bbb;font-weight:600}
+.task-name{font-weight:500}
+.sub-name{font-size:12px;color:#444}
+.sub-arrow{color:#ccc;margin-right:4px;font-size:11px}
+.sub-count{font-size:10px;color:#bbb;margin-left:3px}
+.exp-btn{background:none;border:none;cursor:pointer;color:#aaa;font-size:12px;padding:0 3px;font-family:inherit}
+.exp-btn:hover{color:#1a1a1a}
+.abtns{display:flex;gap:3px;flex-wrap:wrap}
+.btn{font-size:11px;padding:3px 7px;border:0.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;color:#555;white-space:nowrap}
+.btn:hover{background:#f0f0ec}
+.btn-edit{color:#185FA5;border-color:#B5D4F4}
+.btn-save{color:#27500A;border-color:#aedC7F;background:#EAF3DE}
+.btn-cancel{color:#999}
+.btn-del{color:#C0392B;border-color:#F5AAAA}
+.btn-sub{color:#7F77DD;border-color:#C4C0F0;font-size:10px;padding:2px 6px}
+.ei{width:100%;font-size:12px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff}
+.es{width:100%;font-size:12px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff}
+.add-bar{padding:12px 14px;border-top:0.5px solid #ebebE5;background:#fafaf8}
+.add-bar-title{font-size:10px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.add-row{display:flex;gap:6px;flex-wrap:wrap}
+.add-row input,.add-row select{font-size:12px;padding:5px 9px;border:0.5px solid #ddd;border-radius:7px;background:#fff;font-family:inherit;flex:1;min-width:90px}
+.btn-add{font-size:12px;padding:5px 15px;background:#181467;color:#fff;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;font-family:inherit;border-color: #E1F5EE;}
+.btn-add:hover{background:#2b0ebd}
+.empty{text-align:center;padding:30px;color:#bbb;font-size:13px}
+.sub-indent{padding-left:26px!important}
+.seed-btn{font-size:12px;padding:5px 14px;border:0.5px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;color:#555;font-family:inherit;margin-left:8px}
+.seed-btn:hover{background:#f0f0ec}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="page-title">Development Tracker - BLUE</div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+    <div id="syncPill" class="sync-pill s-saving"><span class="dot"></span><span id="syncTxt">Connecting...</span></div>
+  </div>
+  <div class="prog-outer"><div class="prog-inner" id="progBar" style="width:0%"></div></div>
+  <div class="prog-label" id="progLabel">Loading...</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val v-total" id="sTotal">—</div></div>
+    <div class="stat"><div class="stat-label">Done</div><div class="stat-val v-done" id="sDone">—</div></div>
+    <div class="stat"><div class="stat-label">In Progress</div><div class="stat-val v-inprog" id="sInprog">—</div></div>
+    <div class="stat"><div class="stat-label">Pending</div><div class="stat-val v-pend" id="sPend">—</div></div>
+    <div class="stat"><div class="stat-label">Deployed</div><div class="stat-val v-done" id="sDeploy">—</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="fbtn active" onclick="setF('all',this)">All</button>
+    <button class="fbtn" onclick="setF('DONE',this)">Done</button>
+    <button class="fbtn" onclick="setF('in progress',this)">In Progress</button>
+    <button class="fbtn" onclick="setF('pending',this)">Pending</button>
+    <button class="fbtn" onclick="setF('none',this)">No Status</button>
+    <div class="search"><input id="q" placeholder="Search..." oninput="render()"></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:30px">#</th>
+          <th style="width:200px">Task</th>
+          <th style="width:130px">Interface</th>
+          <th style="width:105px">Dev Status</th>
+          <th style="width:80px">PRD Live</th>
+          <th style="width:110px">Remarks</th>
+          <th style="width:125px">Actions</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="7" class="empty">Connecting to database...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="add-bar">
+      <div class="add-bar-title">Add New Task</div>
+      <div class="add-row">
+        <input id="nTask" placeholder="Task name (required)" />
+        <input id="nIface" placeholder="Interface" />
+        <select id="nStatus"><option value="">Dev Status</option><option value="DONE">Done</option><option value="in progress">In Progress</option><option value="pending">Pending</option></select>
+        <input id="nPrd" placeholder="PRD date" />
+        <select id="nRemarks"><option value="">Remarks</option><option value="Deployed">Deployed</option><option value="Testing">Testing</option><option value="In Progress">In Progress</option><option value="Not Started">Not Started</option></select>
+        <button class="btn-add" onclick="addTask()">+ Add Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue, push, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const DB_URL = "https://pso-blue-5f0d0-default-rtdb.firebaseio.com";
+
+const DEFAULTS = [
+  {sno:1,task:'Map based routing for Driver - Online',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'Alternate routes with delivered location prompt',status:'DONE',remarks:'Deployed'},s2:{name:'Driver app remaining routes display',status:'DONE',remarks:'Deployed'}}},
+  {sno:2,task:'Map based routing for Driver - Offline',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'All visibility shown after driver arrival at warehouse',status:'DONE',remarks:'Deployed'}}},
+  {sno:3,task:'Map based Tracking (Customer & Cylinder) - Admin',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'Distance and time deviation calculation on admin portal',status:'DONE',remarks:'Deployed'}}},
+  {sno:4,task:'Interwarehouse Management - EMPTY & FILLED',iface:'Driver App',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'Quantity reduced and adding the location',status:'DONE',remarks:'Deployed'}}},
+  {sno:5,task:'Marketing flow',iface:'Driver App / Admin',status:'DONE',prd:'01-05-25',remarks:'Deployed',subtasks:{}},
+  {sno:6,task:'Digicash Live / Payment Integration',iface:'',status:'',prd:'',remarks:'',subtasks:{}},
+  {sno:7,task:'CRM Module',iface:'',status:'',prd:'',remarks:'',subtasks:{}},
+  {sno:8,task:'Email Integration for Notification',iface:'',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'WhatsApp OTP alternative for Sign Up',status:'DONE',remarks:'Deployed'},s2:{name:'Email OTP alternative for Login',status:'DONE',remarks:'Deployed'}}},
+  {sno:9,task:'Logistics Management - Dashboards',iface:'',status:'pending',prd:'',remarks:'',subtasks:{}},
+  {sno:10,task:'Security Deposit Returns',iface:'',status:'in progress',prd:'',remarks:'',subtasks:{s1:{name:'Waiting for the bank file',status:'in progress',remarks:''}}},
+  {sno:11,task:'Vendor Management',iface:'Admin portal',status:'in progress',prd:'',remarks:'',subtasks:{}},
+  {sno:12,task:'Net gas weight accounting',iface:'Admin portal',status:'in progress',prd:'',remarks:'',subtasks:{s1:{name:'Waiting for machine integration',status:'in progress',remarks:''}}},
+  {sno:13,task:'Area coverage management',iface:'Admin / Customer app / Customer web',status:'',prd:'',remarks:'Deployed',subtasks:{}},
+  {sno:14,task:'IOS Customer App',iface:'Customer app / Admin',status:'DONE',prd:'',remarks:'Deployed',subtasks:{}},
+  {sno:15,task:'Corporate Customers',iface:'Customer app / Admin',status:'DONE',prd:'',remarks:'Deployed',subtasks:{s1:{name:'Waiting for wallet amount decision',status:'pending',remarks:''}}},
+  {sno:16,task:'Product management',iface:'',status:'',prd:'',remarks:'',subtasks:{}}
+];
+
+let liveData = {};
+let expandState = {};
+let filter = 'all';
+let editTaskKey = null;
+let editSubKey = null;
+let editSubParentKey = null;
+let addSubForKey = null;
+let initialized = false; // ← KEY: tracks if we've received first snapshot
+
+const app = initializeApp({ databaseURL: DB_URL });
+const db = getDatabase(app);
+const tasksRef = ref(db, 'pso_tasks');
+
+function syncPill(state, msg) {
+  const p = document.getElementById('syncPill');
+  p.className = 'sync-pill ' + (state==='live'?'s-live':state==='saving'?'s-saving':'s-err');
+  document.getElementById('syncTxt').textContent = msg;
+}
+
+// ── Real-time listener ──
+// IMPORTANT: We NEVER auto-seed here. Empty DB = empty table. User controls data.
+onValue(tasksRef, (snap) => {
+  const val = snap.val();
+  // val is null means DB is genuinely empty — just show empty table
+  liveData = val || {};
+  initialized = true;
+  syncPill('live', 'Live — synced');
+  render();
+}, (err) => {
+  syncPill('err', 'Connection error — check internet');
+  document.getElementById('tbody').innerHTML = `<tr><td colspan="7" class="empty">Cannot connect. Check internet connection.</td></tr>`;
+});
+
+// ── Seed defaults ONLY when user explicitly clicks the button ──
+window.seedDefaults = function() {
+  if (!confirm('This will ADD the default PSO tasks to your database. Continue?')) return;
+  syncPill('saving', 'Loading defaults...');
+  const batch = {};
+  DEFAULTS.forEach(d => {
+    const k = push(tasksRef).key;
+    batch[k] = d;
+  });
+  update(tasksRef, batch);
+};
+
+// ── DB helpers ──
+function dbSet(path, val) { syncPill('saving','Saving...'); set(ref(db, path), val); }
+function dbUpdate(path, val) { syncPill('saving','Saving...'); update(ref(db, path), val); }
+function dbRemove(path) { syncPill('saving','Saving...'); remove(ref(db, path)); }
+
+// ── Task actions ──
+window.addTask = function() {
+  const task = (document.getElementById('nTask').value||'').trim();
+  if (!task) return alert('Task name required');
+  const maxSno = Object.values(liveData).reduce((m,t) => Math.max(m, t.sno||0), 0);
+  const newKey = push(tasksRef).key;
+  dbSet('pso_tasks/'+newKey, {
+    sno: maxSno+1, task,
+    iface: (document.getElementById('nIface').value||'').trim(),
+    status: document.getElementById('nStatus').value,
+    prd: (document.getElementById('nPrd').value||'').trim(),
+    remarks: document.getElementById('nRemarks').value,
+    subtasks: {}
+  });
+  ['nTask','nIface','nPrd'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('nStatus').value='';
+  document.getElementById('nRemarks').value='';
+};
+
+window.delTask = function(key) {
+  if (!confirm('Delete this task and all its subtasks?')) return;
+  dbRemove('pso_tasks/'+key);
+  if (editTaskKey===key) editTaskKey=null;
+  if (addSubForKey===key) addSubForKey=null;
+};
+
+window.startEditTask = function(key) { editTaskKey=key; editSubKey=null; editSubParentKey=null; addSubForKey=null; render(); };
+window.cancelEdit = function() { editTaskKey=null; editSubKey=null; editSubParentKey=null; addSubForKey=null; render(); };
+window.saveTask = function(key) {
+  dbUpdate('pso_tasks/'+key, {
+    task: (document.getElementById('e_task').value||'').trim() || liveData[key].task,
+    iface: (document.getElementById('e_iface').value||'').trim(),
+    status: document.getElementById('e_status').value,
+    prd: (document.getElementById('e_prd').value||'').trim(),
+    remarks: document.getElementById('e_remarks').value
+  });
+  editTaskKey=null;
+};
+
+// ── Subtask actions ──
+window.startAddSub = function(key) {
+  addSubForKey=key; editTaskKey=null; editSubKey=null; editSubParentKey=null;
+  expandState[key]=true; render();
+};
+window.addSub = function(taskKey) {
+  const name = (document.getElementById('ns_name').value||'').trim();
+  if (!name) return alert('Subtask name required');
+  const newKey = push(ref(db,'pso_tasks/'+taskKey+'/subtasks')).key;
+  dbSet('pso_tasks/'+taskKey+'/subtasks/'+newKey, {
+    name,
+    status: document.getElementById('ns_status').value,
+    remarks: document.getElementById('ns_remarks').value
+  });
+  addSubForKey=null;
+};
+window.startEditSub = function(taskKey, subKey) { editSubParentKey=taskKey; editSubKey=subKey; editTaskKey=null; addSubForKey=null; render(); };
+window.saveSub = function(taskKey, subKey) {
+  dbUpdate('pso_tasks/'+taskKey+'/subtasks/'+subKey, {
+    name: (document.getElementById('es_name').value||'').trim() || ((liveData[taskKey].subtasks||{})[subKey]||{}).name,
+    status: document.getElementById('es_status').value,
+    remarks: document.getElementById('es_remarks').value
+  });
+  editSubKey=null; editSubParentKey=null;
+};
+window.delSub = function(taskKey, subKey) {
+  if (!confirm('Delete this subtask?')) return;
+  dbRemove('pso_tasks/'+taskKey+'/subtasks/'+subKey);
+};
+window.toggleExpand = function(key) { expandState[key]=!expandState[key]; render(); };
+window.setF = function(f, btn) {
+  filter=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+};
+
+// ── Helpers ──
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function badge(s){if(!s)return'<span class="badge b-na">—</span>';const m={'done':'b-done','in progress':'b-inprog','pending':'b-pending'};return`<span class="badge ${m[s.toLowerCase()]||'b-na'}">${esc(s)}</span>`;}
+function rBadge(r){if(!r)return'<span style="font-size:11px;color:#bbb">—</span>';const m={'deployed':'b-deployed','testing':'b-testing','in progress':'b-inprog','not started':'b-notstarted'};return`<span class="badge ${m[r.toLowerCase()]||'b-na'}">${esc(r)}</span>`;}
+function statusSel(id,val){const o=(v,l)=>`<option value="${v}" ${val===v?'selected':''}>${l}</option>`;return`<select class="es" id="${id}"><option value="" ${!val?'selected':''}>—</option>${o('DONE','Done')}${o('in progress','In Progress')}${o('pending','Pending')}</select>`;}
+function remarksSel(id,val){const o=v=>`<option value="${v}" ${val===v?'selected':''}>${v}</option>`;return`<select class="es" id="${id}"><option value="" ${!val?'selected':''}>—</option>${o('Deployed')}${o('Testing')}${o('In Progress')}${o('Not Started')}</select>`;}
+
+// ── Render ──
+function render() {
+  const q = (document.getElementById('q').value||'').toLowerCase();
+  const sorted = Object.entries(liveData).sort((a,b)=>(a[1].sno||0)-(b[1].sno||0));
+  const visible = sorted.filter(([k,t])=>{
+    const subs = Object.values(t.subtasks||{});
+    const matchF = filter==='all'||(filter==='none'&&!t.status)||(t.status||'').toLowerCase()===filter.toLowerCase();
+    const matchQ = !q||t.task.toLowerCase().includes(q)||(t.iface||'').toLowerCase().includes(q)||subs.some(s=>s.name.toLowerCase().includes(q));
+    return matchF&&matchQ;
+  });
+
+  let rows='';
+  if (!visible.length) {
+    rows=`<tr><td colspan="7" class="empty">${Object.keys(liveData).length===0?'Database is empty — add a task below or click "↺ Load Default Tasks"':'No tasks match your filter'}</td></tr>`;
+  } else {
+    visible.forEach(([key,t])=>{
+      const subs=Object.entries(t.subtasks||{});
+      const isExp=!!expandState[key];
+      const hasSubs=subs.length>0||addSubForKey===key;
+      const expBtn=hasSubs?`<button class="exp-btn" onclick="toggleExpand('${key}')">${isExp?'▾':'▸'}</button>`:`<span style="display:inline-block;width:16px"></span>`;
+      const subCount=subs.length?`<span class="sub-count">(${subs.length})</span>`:'';
+
+      if(key===editTaskKey){
+        rows+=`<tr class="edit-row">
+          <td class="sno">${t.sno}</td>
+          <td><input class="ei" id="e_task" value="${esc(t.task)}"/></td>
+          <td><input class="ei" id="e_iface" value="${esc(t.iface)}" placeholder="Interface"/></td>
+          <td>${statusSel('e_status',t.status)}</td>
+          <td><input class="ei" id="e_prd" value="${esc(t.prd)}" placeholder="PRD date"/></td>
+          <td>${remarksSel('e_remarks',t.remarks)}</td>
+          <td><div class="abtns"><button class="btn btn-save" onclick="saveTask('${key}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+        </tr>`;
+      } else {
+        rows+=`<tr class="task-row">
+          <td class="sno">${t.sno}</td>
+          <td><div style="display:flex;align-items:center;gap:2px">${expBtn}<span class="task-name">${esc(t.task)}</span>${subCount}</div></td>
+          <td style="font-size:12px;color:#666">${esc(t.iface)||'—'}</td>
+          <td>${badge(t.status)}</td>
+          <td style="font-size:12px;color:#666">${esc(t.prd)||'—'}</td>
+          <td>${rBadge(t.remarks)}</td>
+          <td><div class="abtns">
+            <button class="btn btn-edit" onclick="startEditTask('${key}')">✎ Edit</button>
+            <button class="btn btn-sub" onclick="startAddSub('${key}')">+ Sub</button>
+            <button class="btn btn-del" onclick="delTask('${key}')">✕</button>
+          </div></td>
+        </tr>`;
+      }
+
+      if(isExp){
+        subs.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([sk,s])=>{
+          if(sk===editSubKey&&key===editSubParentKey){
+            rows+=`<tr class="sub-edit-row">
+              <td></td>
+              <td class="sub-indent"><input class="ei" id="es_name" value="${esc(s.name)}" style="font-size:12px"/></td>
+              <td></td><td>${statusSel('es_status',s.status)}</td><td></td>
+              <td>${remarksSel('es_remarks',s.remarks)}</td>
+              <td><div class="abtns"><button class="btn btn-save" onclick="saveSub('${key}','${sk}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+            </tr>`;
+          } else {
+            rows+=`<tr class="sub-row">
+              <td></td>
+              <td class="sub-indent"><span class="sub-arrow">↳</span><span class="sub-name">${esc(s.name)}</span></td>
+              <td></td><td>${badge(s.status)}</td><td></td><td>${rBadge(s.remarks)}</td>
+              <td><div class="abtns"><button class="btn btn-edit" onclick="startEditSub('${key}','${sk}')">✎</button><button class="btn btn-del" onclick="delSub('${key}','${sk}')">✕</button></div></td>
+            </tr>`;
+          }
+        });
+        if(addSubForKey===key){
+          rows+=`<tr class="sub-add-row">
+            <td></td>
+            <td class="sub-indent"><input class="ei" id="ns_name" placeholder="Subtask name (required)" style="font-size:12px"/></td>
+            <td></td><td>${statusSel('ns_status','')}</td><td></td>
+            <td>${remarksSel('ns_remarks','')}</td>
+            <td><div class="abtns"><button class="btn btn-save" onclick="addSub('${key}')">+ Add</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+          </tr>`;
+        }
+      }
+    });
+  }
+
+  document.getElementById('tbody').innerHTML=rows;
+  const allT=Object.values(liveData);
+  const done=allT.filter(t=>t.status==='DONE').length;
+  const inp=allT.filter(t=>t.status==='in progress').length;
+  const pend=allT.filter(t=>t.status==='pending').length;
+  const dep=allT.filter(t=>(t.remarks||'').toLowerCase()==='deployed').length;
+  const total=allT.length;
+  document.getElementById('sTotal').textContent=total;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sInprog').textContent=inp;
+  document.getElementById('sPend').textContent=pend;
+  document.getElementById('sDeploy').textContent=dep;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=`${pct}% tasks complete (${done} of ${total} done)`;
+}
+</script>
+</body>
+</html> -->
+
+<!--111111111111-->
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSO Phase 2 Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh;padding:20px 14px}
+.container{max-width:1350px;margin:0 auto}
+.page-title{font-size:21px;font-weight:600;margin-bottom:2px; color: #0e2e4d;}
+.page-sub{font-size:12px;color:#888;margin-bottom:10px}
+.sync-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:14px;font-weight:500}
+.sync-pill .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.s-live{background:#EAF3DE;color:#27500A}.s-live .dot{background:#27500A}
+.s-saving{background:#FAEEDA;color:#7A4500}.s-saving .dot{background:#F09000;animation:pulse 1s infinite}
+.s-err{background:#FCEBEB;color:#791F1F}.s-err .dot{background:#C0392B}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-bottom:16px}
+.stat{background:#fff;border:0.5px solid #e0e0da;border-radius:9px;padding:11px 14px}
+.stat-label{font-size:10px;color:#888;margin-bottom:3px;text-transform:uppercase;letter-spacing:.4px}
+.stat-val{font-size:22px;font-weight:700}
+.v-done{color:#27500A}.v-inprog{color:#7A4500}.v-pend{color:#791F1F}.v-total{color:#1a1a1a}
+.prog-outer{height:5px;background:#e8e8e2;border-radius:10px;overflow:hidden;margin-bottom:5px}
+.prog-inner{height:100%;background:#254ca0;border-radius:10px;transition:.5s}
+.prog-label{font-size:12px;color:#888;margin-bottom:14px}
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fbtn{font-size:12px;padding:4px 13px;border-radius:20px;border:0.5px solid #ccc;background:#fff;cursor:pointer;color:#555;font-family:inherit}
+.fbtn.active{background:#4d6cdc;color:#fff;border-color:#edecf2}
+.search{flex:1;min-width:140px}
+.search input{width:100%;padding:5px 12px;border:0.5px solid #ddd;border-radius:20px;font-size:12px;font-family:inherit;background:#fff}
+.card{background:#fff;border:0.5px solid #e0e0da;border-radius:11px;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#fafaf8;padding:8px 10px;text-align:left;font-weight:500;font-size:11px;color:#888;border-bottom:0.5px solid #ebebE5;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+td{padding:8px 10px;border-bottom:0.5px solid #f2f2ec;vertical-align:middle}
+tr.task-row:hover td{background:#fafaf8}
+tr.edit-row td{background:#fffdf4}
+tr.sub-row td{background:#f8f8f6;border-bottom:0.5px solid #eeeeE8}
+tr.sub-row:hover td{background:#f2f2ef}
+tr.sub-edit-row td{background:#fffdf4}
+tr.sub-add-row td{background:#f0f7ff}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.b-done{background:#EAF3DE;color:#27500A}
+.b-inprog{background:#FAEEDA;color:#7A4500}
+.b-pending{background:#FCEBEB;color:#791F1F}
+.b-deployed{background:#E1F5EEE;color:#085041}
+.b-testing{background:#E6F1FB;color:#0C447C}
+.b-notstarted{background:#f0f0ec;color:#444}
+.b-na{background:#f0f0ec;color:#888}
+.sno{font-size:11px;color:#bbb;font-weight:600}
+.task-name{font-weight:500}
+.sub-name{font-size:12px;color:#444}
+.sub-arrow{color:#ccc;margin-right:4px;font-size:11px}
+.sub-count{font-size:10px;color:#bbb;margin-left:3px}
+.exp-btn{background:none;border:none;cursor:pointer;color:#aaa;font-size:12px;padding:0 3px;font-family:inherit}
+.exp-btn:hover{color:#1a1a1a}
+.abtns{display:flex;gap:3px;flex-wrap:wrap}
+.btn{font-size:11px;padding:3px 7px;border:0.5px solid #ddd;border-radius:6px;background:#fff;cursor:pointer;font-family:inherit;color:#555;white-space:nowrap}
+.btn:hover{background:#f0f0ec}
+.btn-edit{color:#185FA5;border-color:#B5D4F4}
+.btn-save{color:#27500A;border-color:#aedC7F;background:#EAF3DE}
+.btn-cancel{color:#999}
+.btn-del{color:#C0392B;border-color:#F5AAAA}
+.btn-sub{color:#7F77DD;border-color:#C4C0F0;font-size:10px;padding:2px 6px}
+.ei{width:100%;font-size:12px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff}
+.es{width:100%;font-size:12px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff}
+
+/* Person tags */
+.person-tags{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.person-tag{display:inline-flex;align-items:center;gap:3px;background:#EEF2FF;color:#3730A3;font-size:10px;font-weight:500;padding:1px 7px;border-radius:20px;white-space:nowrap}
+.person-tag .ptx{max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.person-tag .prm{background:none;border:none;cursor:pointer;color:#A5B4FC;font-size:10px;padding:0;line-height:1;font-family:inherit}
+.person-tag .prm:hover{color:#3730A3}
+.person-input-wrap{display:flex;gap:4px;align-items:center;margin-top:4px}
+.person-input-wrap input{flex:1;font-size:11px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff}
+.person-input-wrap button{font-size:11px;padding:2px 8px;border:0.5px solid #B5D4F4;border-radius:5px;background:#EEF2FF;color:#3730A3;cursor:pointer;font-family:inherit;white-space:nowrap}
+.person-input-wrap button:hover{background:#dde4ff}
+
+/* Notes cell */
+.notes-cell{font-size:11px;color:#555;max-width:130px;line-height:1.4}
+.notes-cell.empty-note{color:#ccc}
+.notes-ta{width:100%;font-size:11px;padding:3px 7px;border:0.5px solid #ccc;border-radius:5px;font-family:inherit;background:#fff;resize:vertical;min-height:40px}
+
+.add-bar{padding:12px 14px;border-top:0.5px solid #ebebE5;background:#fafaf8}
+.add-bar-title{font-size:10px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px}
+.add-row{display:flex;gap:6px;flex-wrap:wrap}
+.add-row input,.add-row select{font-size:12px;padding:5px 9px;border:0.5px solid #ddd;border-radius:7px;background:#fff;font-family:inherit;flex:1;min-width:90px}
+.btn-add{font-size:12px;padding:5px 15px;background:#181467;color:#fff;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;font-family:inherit;border-color: #E1F5EE;}
+.btn-add:hover{background:#2b0ebd}
+.empty{text-align:center;padding:30px;color:#bbb;font-size:13px}
+.sub-indent{padding-left:26px!important}
+.seed-btn{font-size:12px;padding:5px 14px;border:0.5px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;color:#555;font-family:inherit;margin-left:8px}
+.seed-btn:hover{background:#f0f0ec}
+</style>
+</head>
+<body>
+  <div id="loginScreen" style="
+position:fixed;
+inset:0;
+background:#f5f5f3;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:9999;
+padding:20px;
+">
+  <div style="
+    background:#fff;
+    width:100%;
+    max-width:350px;
+    border-radius:14px;
+    padding:28px 24px;
+    border:1px solid #e5e5e5;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    text-align:center;
+  ">
+    <h2 style="margin-bottom:8px;color:#0e2e4d;">PSO Tracker Access</h2>
+    <p style="font-size:13px;color:#777;margin-bottom:18px;">
+      Enter password to continue
+    </p>
+
+    <input 
+      type="password" 
+      id="accessPassword"
+      placeholder="Enter Password"
+      style="
+        width:100%;
+        padding:11px 12px;
+        border:1px solid #dcdcdc;
+        border-radius:8px;
+        font-size:14px;
+        margin-bottom:12px;
+      "
+      onkeydown="if(event.key==='Enter') checkPassword()"
+    >
+
+    <button onclick="checkPassword()" style="
+      width:100%;
+      padding:11px;
+      border:none;
+      border-radius:8px;
+      background:#181467;
+      color:#fff;
+      font-size:14px;
+      cursor:pointer;
+      font-weight:600;
+    ">
+      Login
+    </button>
+
+    <div id="loginError" style="
+      color:#C0392B;
+      font-size:12px;
+      margin-top:10px;
+      display:none;
+    ">
+      Wrong password
+    </div>
+  </div>
+</div>
+<div class="container">
+  <div class="page-title">Development Tracker - BLUE</div>
+  <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+    <div id="syncPill" class="sync-pill s-saving"><span class="dot"></span><span id="syncTxt">Connecting...</span></div>
+  </div>
+  <div class="prog-outer"><div class="prog-inner" id="progBar" style="width:0%"></div></div>
+  <div class="prog-label" id="progLabel">Loading...</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val v-total" id="sTotal">—</div></div>
+    <div class="stat"><div class="stat-label">Done</div><div class="stat-val v-done" id="sDone">—</div></div>
+    <div class="stat"><div class="stat-label">In Progress</div><div class="stat-val v-inprog" id="sInprog">—</div></div>
+    <div class="stat"><div class="stat-label">Pending</div><div class="stat-val v-pend" id="sPend">—</div></div>
+    <div class="stat"><div class="stat-label">Deployed</div><div class="stat-val v-done" id="sDeploy">—</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="fbtn active" onclick="setF('all',this)">All</button>
+    <button class="fbtn" onclick="setF('DONE',this)">Done</button>
+    <button class="fbtn" onclick="setF('in progress',this)">In Progress</button>
+    <button class="fbtn" onclick="setF('pending',this)">Pending</button>
+    <button class="fbtn" onclick="setF('none',this)">No Status</button>
+    <div class="search"><input id="q" placeholder="Search..." oninput="render()"></div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th style="width:180px">Task</th>
+          <th style="width:120px">Interface</th>
+          <th style="width:95px">Dev Status</th>
+          <th style="width:75px">PRD Live</th>
+          <th style="width:95px">Remarks</th>
+          <th style="width:140px">Responsible</th>
+          <th style="width:130px">Notes</th>
+          <th style="width:115px">Actions</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="9" class="empty">Connecting to database...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="add-bar">
+      <div class="add-bar-title">Add New Task</div>
+      <div class="add-row">
+        <input id="nTask" placeholder="Task name (required)" />
+        <input id="nIface" placeholder="Interface" />
+        <select id="nStatus"><option value="">Dev Status</option><option value="DONE">Done</option><option value="in progress">In Progress</option><option value="pending">Pending</option></select>
+        <input id="nPrd" placeholder="PRD date" />
+        <select id="nRemarks"><option value="">Remarks</option><option value="Deployed">Deployed</option><option value="Testing">Testing</option><option value="In Progress">In Progress</option><option value="Not Started">Not Started</option></select>
+        <input id="nPersons" placeholder="Responsible (comma separated)" />
+        <input id="nNotes" placeholder="Notes" />
+        <button class="btn-add" onclick="addTask()">+ Add Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue, push, update, get } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const DB_URL = "https://pso-blue-5f0d0-default-rtdb.firebaseio.com";
+
+const DEFAULTS = [
+  {sno:1,task:'Map based routing for Driver - Online',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'Alternate routes with delivered location prompt',status:'DONE',remarks:'Deployed',persons:[],notes:''},s2:{name:'Driver app remaining routes display',status:'DONE',remarks:'Deployed',persons:[],notes:''}}},
+  {sno:2,task:'Map based routing for Driver - Offline',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'All visibility shown after driver arrival at warehouse',status:'DONE',remarks:'Deployed',persons:[],notes:''}}},
+  {sno:3,task:'Map based Tracking (Customer & Cylinder) - Admin',iface:'Driver App / Admin',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'Distance and time deviation calculation on admin portal',status:'DONE',remarks:'Deployed',persons:[],notes:''}}},
+  {sno:4,task:'Interwarehouse Management - EMPTY & FILLED',iface:'Driver App',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'Quantity reduced and adding the location',status:'DONE',remarks:'Deployed',persons:[],notes:''}}},
+  {sno:5,task:'Marketing flow',iface:'Driver App / Admin',status:'DONE',prd:'01-05-25',remarks:'Deployed',persons:[],notes:'',subtasks:{}},
+  {sno:6,task:'Digicash Live / Payment Integration',iface:'',status:'',prd:'',remarks:'',persons:[],notes:'',subtasks:{}},
+  {sno:7,task:'CRM Module',iface:'',status:'',prd:'',remarks:'',persons:[],notes:'',subtasks:{}},
+  {sno:8,task:'Email Integration for Notification',iface:'',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'WhatsApp OTP alternative for Sign Up',status:'DONE',remarks:'Deployed',persons:[],notes:''},s2:{name:'Email OTP alternative for Login',status:'DONE',remarks:'Deployed',persons:[],notes:''}}},
+  {sno:9,task:'Logistics Management - Dashboards',iface:'',status:'pending',prd:'',remarks:'',persons:[],notes:'',subtasks:{}},
+  {sno:10,task:'Security Deposit Returns',iface:'',status:'in progress',prd:'',remarks:'',persons:[],notes:'',subtasks:{s1:{name:'Waiting for the bank file',status:'in progress',remarks:'',persons:[],notes:''}}},
+  {sno:11,task:'Vendor Management',iface:'Admin portal',status:'in progress',prd:'',remarks:'',persons:[],notes:'',subtasks:{}},
+  {sno:12,task:'Net gas weight accounting',iface:'Admin portal',status:'in progress',prd:'',remarks:'',persons:[],notes:'',subtasks:{s1:{name:'Waiting for machine integration',status:'in progress',remarks:'',persons:[],notes:''}}},
+  {sno:13,task:'Area coverage management',iface:'Admin / Customer app / Customer web',status:'',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{}},
+  {sno:14,task:'IOS Customer App',iface:'Customer app / Admin',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{}},
+  {sno:15,task:'Corporate Customers',iface:'Customer app / Admin',status:'DONE',prd:'',remarks:'Deployed',persons:[],notes:'',subtasks:{s1:{name:'Waiting for wallet amount decision',status:'pending',remarks:'',persons:[],notes:''}}},
+  {sno:16,task:'Product management',iface:'',status:'',prd:'',remarks:'',persons:[],notes:'',subtasks:{}}
+];
+
+let liveData = {};
+let expandState = {};
+let filter = 'all';
+let editTaskKey = null;
+let editSubKey = null;
+let editSubParentKey = null;
+let addSubForKey = null;
+// Temporary person lists used while editing (keyed by "task_KEY" or "sub_PARENTKEY_SUBKEY")
+let tempPersons = {};
+
+const app = initializeApp({ databaseURL: DB_URL });
+const db = getDatabase(app);
+const tasksRef = ref(db, 'pso_tasks');
+
+function syncPill(state, msg) {
+  const p = document.getElementById('syncPill');
+  p.className = 'sync-pill ' + (state==='live'?'s-live':state==='saving'?'s-saving':'s-err');
+  document.getElementById('syncTxt').textContent = msg;
+}
+
+onValue(tasksRef, (snap) => {
+  const val = snap.val();
+  liveData = val || {};
+  syncPill('live', 'Live — synced');
+  render();
+}, (err) => {
+  syncPill('err', 'Connection error — check internet');
+  document.getElementById('tbody').innerHTML = `<tr><td colspan="9" class="empty">Cannot connect. Check internet connection.</td></tr>`;
+});
+
+window.seedDefaults = function() {
+  if (!confirm('This will ADD the default PSO tasks to your database. Continue?')) return;
+  syncPill('saving', 'Loading defaults...');
+  const batch = {};
+  DEFAULTS.forEach(d => {
+    const k = push(tasksRef).key;
+    batch[k] = d;
+  });
+  update(tasksRef, batch);
+};
+
+function dbSet(path, val) { syncPill('saving','Saving...'); set(ref(db, path), val); }
+function dbUpdate(path, val) { syncPill('saving','Saving...'); update(ref(db, path), val); }
+function dbRemove(path) { syncPill('saving','Saving...'); remove(ref(db, path)); }
+
+// ── Normalize persons: always array of strings ──
+function normPersons(p) {
+  if (!p) return [];
+  if (Array.isArray(p)) return p.filter(x=>x&&x.trim());
+  if (typeof p === 'object') return Object.values(p).filter(x=>x&&x.trim());
+  return [];
+}
+
+// ── Task actions ──
+window.addTask = function() {
+  const task = (document.getElementById('nTask').value||'').trim();
+  if (!task) return alert('Task name required');
+  const maxSno = Object.values(liveData).reduce((m,t) => Math.max(m, t.sno||0), 0);
+  const newKey = push(tasksRef).key;
+  const rawPersons = (document.getElementById('nPersons').value||'');
+  const persons = rawPersons.split(',').map(x=>x.trim()).filter(Boolean);
+  dbSet('pso_tasks/'+newKey, {
+    sno: maxSno+1, task,
+    iface: (document.getElementById('nIface').value||'').trim(),
+    status: document.getElementById('nStatus').value,
+    prd: (document.getElementById('nPrd').value||'').trim(),
+    remarks: document.getElementById('nRemarks').value,
+    persons: persons,
+    notes: (document.getElementById('nNotes').value||'').trim(),
+    subtasks: {}
+  });
+  ['nTask','nIface','nPrd','nPersons','nNotes'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('nStatus').value='';
+  document.getElementById('nRemarks').value='';
+};
+
+window.delTask = function(key) {
+  if (!confirm('Delete this task and all its subtasks?')) return;
+  dbRemove('pso_tasks/'+key);
+  if (editTaskKey===key) editTaskKey=null;
+  if (addSubForKey===key) addSubForKey=null;
+};
+
+window.startEditTask = function(key) {
+  editTaskKey=key; editSubKey=null; editSubParentKey=null; addSubForKey=null;
+  tempPersons['task_'+key] = [...normPersons(liveData[key].persons)];
+  render();
+};
+window.cancelEdit = function() {
+  editTaskKey=null; editSubKey=null; editSubParentKey=null; addSubForKey=null;
+  tempPersons={};
+  render();
+};
+window.saveTask = function(key) {
+  const persons = tempPersons['task_'+key] || normPersons(liveData[key].persons);
+  dbUpdate('pso_tasks/'+key, {
+    task: (document.getElementById('e_task').value||'').trim() || liveData[key].task,
+    iface: (document.getElementById('e_iface').value||'').trim(),
+    status: document.getElementById('e_status').value,
+    prd: (document.getElementById('e_prd').value||'').trim(),
+    remarks: document.getElementById('e_remarks').value,
+    persons: persons,
+    notes: (document.getElementById('e_notes').value||'').trim()
+  });
+  editTaskKey=null;
+  tempPersons={};
+};
+
+// ── Person tag helpers ──
+window.addPersonTag = function(tempKey) {
+  const inp = document.getElementById('pt_input_'+tempKey);
+  if (!inp) return;
+  const name = (inp.value||'').trim();
+  if (!name) return;
+  if (!tempPersons[tempKey]) tempPersons[tempKey]=[];
+  if (!tempPersons[tempKey].includes(name)) tempPersons[tempKey].push(name);
+  inp.value='';
+  render();
+};
+window.removePersonTag = function(tempKey, idx) {
+  if (!tempPersons[tempKey]) return;
+  tempPersons[tempKey].splice(idx,1);
+  render();
+};
+window.personInputKey = function(e, tempKey) {
+  if (e.key==='Enter') { e.preventDefault(); window.addPersonTag(tempKey); }
+};
+
+function personTagsEditor(tempKey) {
+  const persons = tempPersons[tempKey] || [];
+  const tags = persons.map((p,i) =>
+    `<span class="person-tag"><span class="ptx" title="${esc(p)}">${esc(p)}</span><button class="prm" onclick="removePersonTag('${tempKey}',${i})" title="Remove">×</button></span>`
+  ).join('');
+  return `<div class="person-tags">${tags}</div>
+    <div class="person-input-wrap">
+      <input id="pt_input_${tempKey}" placeholder="Add name, Enter" onkeydown="personInputKey(event,'${tempKey}')"/>
+      <button onclick="addPersonTag('${tempKey}')">+ Add</button>
+    </div>`;
+}
+
+function personTagsDisplay(persons) {
+  const list = normPersons(persons);
+  if (!list.length) return '<span style="font-size:11px;color:#ccc">—</span>';
+  return `<div class="person-tags">${list.map(p=>`<span class="person-tag"><span class="ptx" title="${esc(p)}">${esc(p)}</span></span>`).join('')}</div>`;
+}
+
+// ── Subtask actions ──
+window.startAddSub = function(key) {
+  addSubForKey=key; editTaskKey=null; editSubKey=null; editSubParentKey=null;
+  expandState[key]=true;
+  tempPersons['sub_new_'+key]=[];
+  render();
+};
+window.addSub = function(taskKey) {
+  const name = (document.getElementById('ns_name').value||'').trim();
+  if (!name) return alert('Subtask name required');
+  const newKey = push(ref(db,'pso_tasks/'+taskKey+'/subtasks')).key;
+  const persons = tempPersons['sub_new_'+taskKey] || [];
+  dbSet('pso_tasks/'+taskKey+'/subtasks/'+newKey, {
+    name,
+    status: document.getElementById('ns_status').value,
+    remarks: document.getElementById('ns_remarks').value,
+    persons: persons,
+    notes: (document.getElementById('ns_notes').value||'').trim()
+  });
+  addSubForKey=null;
+  tempPersons={};
+};
+window.startEditSub = function(taskKey, subKey) {
+  editSubParentKey=taskKey; editSubKey=subKey; editTaskKey=null; addSubForKey=null;
+  const sub = (liveData[taskKey].subtasks||{})[subKey]||{};
+  tempPersons['sub_'+taskKey+'_'+subKey] = [...normPersons(sub.persons)];
+  render();
+};
+window.saveSub = function(taskKey, subKey) {
+  const tKey = 'sub_'+taskKey+'_'+subKey;
+  const persons = tempPersons[tKey] || normPersons(((liveData[taskKey].subtasks||{})[subKey]||{}).persons);
+  dbUpdate('pso_tasks/'+taskKey+'/subtasks/'+subKey, {
+    name: (document.getElementById('es_name').value||'').trim() || ((liveData[taskKey].subtasks||{})[subKey]||{}).name,
+    status: document.getElementById('es_status').value,
+    remarks: document.getElementById('es_remarks').value,
+    persons: persons,
+    notes: (document.getElementById('es_notes').value||'').trim()
+  });
+  editSubKey=null; editSubParentKey=null;
+  tempPersons={};
+};
+window.delSub = function(taskKey, subKey) {
+  if (!confirm('Delete this subtask?')) return;
+  dbRemove('pso_tasks/'+taskKey+'/subtasks/'+subKey);
+};
+window.toggleExpand = function(key) { expandState[key]=!expandState[key]; render(); };
+window.setF = function(f, btn) {
+  filter=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); render();
+};
+
+// ── Helpers ──
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function badge(s){if(!s)return'<span class="badge b-na">—</span>';const m={'done':'b-done','in progress':'b-inprog','pending':'b-pending'};return`<span class="badge ${m[s.toLowerCase()]||'b-na'}">${esc(s)}</span>`;}
+function rBadge(r){if(!r)return'<span style="font-size:11px;color:#bbb">—</span>';const m={'deployed':'b-deployed','testing':'b-testing','in progress':'b-inprog','not started':'b-notstarted'};return`<span class="badge ${m[r.toLowerCase()]||'b-na'}">${esc(r)}</span>`;}
+function statusSel(id,val){const o=(v,l)=>`<option value="${v}" ${val===v?'selected':''}>${l}</option>`;return`<select class="es" id="${id}"><option value="" ${!val?'selected':''}>—</option>${o('DONE','Done')}${o('in progress','In Progress')}${o('pending','Pending')}</select>`;}
+function remarksSel(id,val){const o=v=>`<option value="${v}" ${val===v?'selected':''}>${v}</option>`;return`<select class="es" id="${id}"><option value="" ${!val?'selected':''}>—</option>${o('Deployed')}${o('Testing')}${o('In Progress')}${o('Not Started')}</select>`;}
+function notesCell(n){if(!n)return`<span class="notes-cell empty-note">—</span>`;return`<span class="notes-cell" title="${esc(n)}">${esc(n).length>50?esc(n).substring(0,50)+'…':esc(n)}</span>`;}
+
+// ── Render ──
+function render() {
+  const q = (document.getElementById('q').value||'').toLowerCase();
+  const sorted = Object.entries(liveData).sort((a,b)=>(a[1].sno||0)-(b[1].sno||0));
+  const visible = sorted.filter(([k,t])=>{
+    const subs = Object.values(t.subtasks||{});
+    const matchF = filter==='all'||(filter==='none'&&!t.status)||(t.status||'').toLowerCase()===filter.toLowerCase();
+    const matchQ = !q||t.task.toLowerCase().includes(q)||(t.iface||'').toLowerCase().includes(q)||subs.some(s=>s.name.toLowerCase().includes(q))||normPersons(t.persons).some(p=>p.toLowerCase().includes(q));
+    return matchF&&matchQ;
+  });
+
+  let rows='';
+  if (!visible.length) {
+    rows=`<tr><td colspan="9" class="empty">${Object.keys(liveData).length===0?'Database is empty — add a task below or click "↺ Load Default Tasks"':'No tasks match your filter'}</td></tr>`;
+  } else {
+    visible.forEach(([key,t])=>{
+      const subs=Object.entries(t.subtasks||{});
+      const isExp=!!expandState[key];
+      const hasSubs=subs.length>0||addSubForKey===key;
+      const expBtn=hasSubs?`<button class="exp-btn" onclick="toggleExpand('${key}')">${isExp?'▾':'▸'}</button>`:`<span style="display:inline-block;width:16px"></span>`;
+      const subCount=subs.length?`<span class="sub-count">(${subs.length})</span>`:'';
+
+      if(key===editTaskKey){
+        const tKey='task_'+key;
+        rows+=`<tr class="edit-row">
+          <td class="sno">${t.sno}</td>
+          <td><input class="ei" id="e_task" value="${esc(t.task)}"/></td>
+          <td><input class="ei" id="e_iface" value="${esc(t.iface)}" placeholder="Interface"/></td>
+          <td>${statusSel('e_status',t.status)}</td>
+          <td><input class="ei" id="e_prd" value="${esc(t.prd)}" placeholder="PRD date"/></td>
+          <td>${remarksSel('e_remarks',t.remarks)}</td>
+          <td>${personTagsEditor(tKey)}</td>
+          <td><textarea class="notes-ta" id="e_notes" placeholder="Notes...">${esc(t.notes||'')}</textarea></td>
+          <td><div class="abtns"><button class="btn btn-save" onclick="saveTask('${key}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+        </tr>`;
+      } else {
+        rows+=`<tr class="task-row">
+          <td class="sno">${t.sno}</td>
+          <td><div style="display:flex;align-items:center;gap:2px">${expBtn}<span class="task-name">${esc(t.task)}</span>${subCount}</div></td>
+          <td style="font-size:12px;color:#666">${esc(t.iface)||'—'}</td>
+          <td>${badge(t.status)}</td>
+          <td style="font-size:12px;color:#666">${esc(t.prd)||'—'}</td>
+          <td>${rBadge(t.remarks)}</td>
+          <td>${personTagsDisplay(t.persons)}</td>
+          <td>${notesCell(t.notes)}</td>
+          <td><div class="abtns">
+            <button class="btn btn-edit" onclick="startEditTask('${key}')">✎ Edit</button>
+            <button class="btn btn-sub" onclick="startAddSub('${key}')">+ Sub</button>
+            <button class="btn btn-del" onclick="delTask('${key}')">✕</button>
+          </div></td>
+        </tr>`;
+      }
+
+      if(isExp){
+        subs.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([sk,s])=>{
+          if(sk===editSubKey&&key===editSubParentKey){
+            const stKey='sub_'+key+'_'+sk;
+            rows+=`<tr class="sub-edit-row">
+              <td></td>
+              <td class="sub-indent"><input class="ei" id="es_name" value="${esc(s.name)}" style="font-size:12px"/></td>
+              <td></td><td>${statusSel('es_status',s.status)}</td><td></td>
+              <td>${remarksSel('es_remarks',s.remarks)}</td>
+              <td>${personTagsEditor(stKey)}</td>
+              <td><textarea class="notes-ta" id="es_notes" placeholder="Notes...">${esc(s.notes||'')}</textarea></td>
+              <td><div class="abtns"><button class="btn btn-save" onclick="saveSub('${key}','${sk}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+            </tr>`;
+          } else {
+            rows+=`<tr class="sub-row">
+              <td></td>
+              <td class="sub-indent"><span class="sub-arrow">↳</span><span class="sub-name">${esc(s.name)}</span></td>
+              <td></td><td>${badge(s.status)}</td><td></td><td>${rBadge(s.remarks)}</td>
+              <td>${personTagsDisplay(s.persons)}</td>
+              <td>${notesCell(s.notes)}</td>
+              <td><div class="abtns"><button class="btn btn-edit" onclick="startEditSub('${key}','${sk}')">✎</button><button class="btn btn-del" onclick="delSub('${key}','${sk}')">✕</button></div></td>
+            </tr>`;
+          }
+        });
+        if(addSubForKey===key){
+          const snKey='sub_new_'+key;
+          rows+=`<tr class="sub-add-row">
+            <td></td>
+            <td class="sub-indent"><input class="ei" id="ns_name" placeholder="Subtask name (required)" style="font-size:12px"/></td>
+            <td></td><td>${statusSel('ns_status','')}</td><td></td>
+            <td>${remarksSel('ns_remarks','')}</td>
+            <td>${personTagsEditor(snKey)}</td>
+            <td><textarea class="notes-ta" id="ns_notes" placeholder="Notes..."></textarea></td>
+            <td><div class="abtns"><button class="btn btn-save" onclick="addSub('${key}')">+ Add</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+          </tr>`;
+        }
+      }
+    });
+  }
+
+  document.getElementById('tbody').innerHTML=rows;
+  const allT=Object.values(liveData);
+  const done=allT.filter(t=>t.status==='DONE').length;
+  const inp=allT.filter(t=>t.status==='in progress').length;
+  const pend=allT.filter(t=>t.status==='pending').length;
+  const dep=allT.filter(t=>(t.remarks||'').toLowerCase()==='deployed').length;
+  const total=allT.length;
+  document.getElementById('sTotal').textContent=total;
+  document.getElementById('sDone').textContent=done;
+  document.getElementById('sInprog').textContent=inp;
+  document.getElementById('sPend').textContent=pend;
+  document.getElementById('sDeploy').textContent=dep;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=`${pct}% tasks complete (${done} of ${total} done)`;
+}
+// ── Password Protection ──
+window.checkPassword = function () {
+  const pass = document.getElementById('accessPassword').value;
+
+  if (pass === "011") {
+    document.getElementById('loginScreen').style.display = 'none';
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+};
+</script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSO Phase 2 — Development Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F2EF;
+  --surface:#FFFFFF;
+  --surface2:#FAFAF8;
+  --border:#E4E4DF;
+  --border2:#EDEDEA;
+  --text:#141414;
+  --text2:#555550;
+  --text3:#999990;
+  --blue:#1B3FD8;
+  --blue-soft:#EEF2FF;
+  --blue-mid:#C7D4FF;
+  --green:#166534;
+  --green-soft:#F0FDF4;
+  --green-mid:#BBF7D0;
+  --amber:#92400E;
+  --amber-soft:#FFFBEB;
+  --amber-mid:#FDE68A;
+  --red:#991B1B;
+  --red-soft:#FEF2F2;
+  --red-mid:#FECACA;
+  --purple:#5B21B6;
+  --purple-soft:#F5F3FF;
+  --purple-mid:#DDD6FE;
+  --teal:#0F766E;
+  --teal-soft:#F0FDFA;
+  --teal-mid:#99F6E4;
+  --navy:#0e2e4d;
+  --radius:10px;
+  --radius-lg:14px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:24px 16px}
+.container{max-width:1600px;margin:0 auto}
+
+/* ── Header ── */
+.header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.header-left{}
+.page-title{font-size:30px;font-weight:700;color:var(--navy);letter-spacing:-0.3px}
+.page-sub{font-size:13px;color:var(--text3);margin-top:2px}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:500;font-family:'DM Mono',monospace;margin-top:8px}
+.sync-pill .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.s-live{background:var(--green-soft);color:var(--green);border:1px solid var(--green-mid)}.s-live .dot{background:var(--green)}
+.s-saving{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-mid)}.s-saving .dot{background:#F59E0B;animation:pulse 1s infinite}
+.s-err{background:var(--red-soft);color:var(--red);border:1px solid var(--red-mid)}.s-err .dot{background:var(--red)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── Progress bar ── */
+.prog-wrap{margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.prog-title{font-size:13px;font-weight:600;color:var(--text2)}
+.prog-pct{font-size:28px;font-weight:700;color:var(--navy);font-family:'DM Mono',monospace}
+.prog-pct span{font-size:13px;font-weight:400;color:var(--text3);margin-left:4px}
+.prog-outer{height:8px;background:var(--border2);border-radius:20px;overflow:hidden}
+.prog-inner{height:100%;background:linear-gradient(90deg,#1B3FD8,#4f6ef5);border-radius:20px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.prog-breakdown{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.prog-role{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.prog-role-dot{width:8px;height:8px;border-radius:50%}
+.prog-role-val{font-weight:600;font-family:'DM Mono',monospace}
+
+/* ── Stats grid ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+.sc-total::before{background:var(--navy)}
+.sc-fe::before{background:var(--blue)}
+.sc-be::before{background:var(--green)}
+.sc-qa::before{background:var(--purple)}
+.sc-dep::before{background:var(--teal)}
+.sc-inp::before{background:#F59E0B}
+.sc-pend::before{background:var(--red)}
+.stat-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;font-family:'DM Mono',monospace;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.sv-total{color:var(--navy)}
+.sv-fe{color:var(--blue)}
+.sv-be{color:var(--green)}
+.sv-qa{color:var(--purple)}
+.sv-dep{color:var(--teal)}
+.sv-inp{color:#92400E}
+.sv-pend{color:var(--red)}
+
+/* ── Role breakdown panel ── */
+.role-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:14px}
+.role-panel-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.role-rows{display:flex;flex-direction:column;gap:10px}
+.role-row{display:flex;align-items:center;gap:10px}
+.role-row-label{font-size:12px;font-weight:600;width:120px;flex-shrink:0;color:var(--text2)}
+.role-bar-wrap{flex:1;height:20px;background:var(--border2);border-radius:6px;overflow:hidden;display:flex}
+.role-bar-seg{height:100%;transition:width .5s ease;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;color:#fff;overflow:hidden;white-space:nowrap}
+.role-bar-done{background:#166534}
+.role-bar-inp{background:#D97706}
+.role-bar-pend{background:#DC2626}
+.role-bar-none{background:var(--border2)}
+.role-legend{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.rl-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text2)}
+.rl-dot{width:8px;height:8px;border-radius:2px}
+
+/* ── Toolbar ── */
+.toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fbtn{font-size:12px;padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text2);font-family:'DM Sans',sans-serif;font-weight:500;transition:all .15s}
+.fbtn:hover{background:var(--border2);border-color:var(--border)}
+.fbtn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.search{flex:1;min-width:150px}
+.search input{width:100%;padding:6px 14px;border:1px solid var(--border);border-radius:20px;font-size:12px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none}
+.search input:focus{border-color:#a5b4fc}
+
+/* ── Table card ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface2);padding:9px 11px;text-align:left;font-weight:600;font-size:10px;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+th.th-fe{color:var(--blue);background:#f0f5ff}
+th.th-be{color:var(--green);background:#f0fdf4}
+th.th-qa{color:var(--purple);background:#f5f3ff}
+td{padding:9px 11px;border-bottom:1px solid var(--border2);vertical-align:middle}
+tr.task-row:hover td{background:var(--surface2)}
+tr.edit-row td{background:#fffcf0}
+tr.sub-row td{background:#FAFAF8;border-bottom:1px solid #EEEEEA}
+tr.sub-row:hover td{background:#F4F4F1}
+tr.sub-edit-row td{background:#fffcf0}
+tr.sub-add-row td{background:#EFF6FF}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
+/* Frontend */
+.b-fe-done{background:var(--blue-soft);color:var(--blue)}.b-fe-done::before{background:var(--blue)}
+.b-fe-inp{background:var(--amber-soft);color:var(--amber)}.b-fe-inp::before{background:#D97706}
+.b-fe-pend{background:var(--red-soft);color:var(--red)}.b-fe-pend::before{background:var(--red)}
+/* Backend */
+.b-be-done{background:var(--green-soft);color:var(--green)}.b-be-done::before{background:var(--green)}
+.b-be-inp{background:var(--amber-soft);color:var(--amber)}.b-be-inp::before{background:#D97706}
+.b-be-pend{background:var(--red-soft);color:var(--red)}.b-be-pend::before{background:var(--red)}
+/* QA */
+.b-qa-done{background:var(--purple-soft);color:var(--purple)}.b-qa-done::before{background:var(--purple)}
+.b-qa-inp{background:var(--amber-soft);color:var(--amber)}.b-qa-inp::before{background:#D97706}
+.b-qa-pend{background:var(--red-soft);color:var(--red)}.b-qa-pend::before{background:var(--red)}
+/* Remarks */
+.b-deployed{background:var(--teal-soft);color:var(--teal)}.b-deployed::before{background:var(--teal)}
+.b-testing{background:#EFF6FF;color:#1d4ed8}.b-testing::before{background:#1d4ed8}
+.b-inprog-r{background:var(--amber-soft);color:var(--amber)}.b-inprog-r::before{background:#D97706}
+.b-notstarted{background:#F5F5F3;color:#666}.b-notstarted::before{background:#bbb}
+.b-na{background:#F5F5F3;color:var(--text3)}.b-na::before{display:none}
+
+/* ── Table control elements ── */
+.sno{font-size:11px;color:var(--text3);font-weight:600;font-family:'DM Mono',monospace}
+.task-name{font-weight:600;font-size:13px}
+.sub-name{font-size:12px;color:var(--text2);font-weight:400}
+.sub-arrow{color:var(--border);margin-right:4px;font-size:11px}
+.sub-count{font-size:10px;color:var(--text3);margin-left:4px;background:var(--border2);padding:1px 6px;border-radius:10px;font-family:'DM Mono',monospace}
+.exp-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:12px;padding:0 3px;font-family:inherit;transition:color .1s}
+.exp-btn:hover{color:var(--text)}
+.abtns{display:flex;gap:4px;flex-wrap:wrap}
+.btn{font-size:11px;padding:4px 9px;border:1px solid var(--border);border-radius:6px;background:var(--surface);cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--text2);white-space:nowrap;font-weight:500;transition:all .12s}
+.btn:hover{background:var(--border2)}
+.btn-edit{color:var(--blue);border-color:#bfdbfe}.btn-edit:hover{background:var(--blue-soft)}
+.btn-save{color:var(--green);border-color:var(--green-mid);background:var(--green-soft)}.btn-save:hover{background:#dcfce7}
+.btn-cancel{color:var(--text3)}.btn-cancel:hover{background:var(--border2)}
+.btn-del{color:var(--red);border-color:var(--red-mid)}.btn-del:hover{background:var(--red-soft)}
+.btn-sub{color:var(--purple);border-color:var(--purple-mid);font-size:10px;padding:3px 8px}.btn-sub:hover{background:var(--purple-soft)}
+.ei{width:100%;font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none}
+.ei:focus{border-color:#a5b4fc}
+.es{width:100%;font-size:12px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--text);outline:none}
+.es:focus{border-color:#a5b4fc}
+
+/* ── Person tags ── */
+.person-tags{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
+.person-tag{display:inline-flex;align-items:center;gap:3px;background:var(--blue-soft);color:var(--blue);font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;white-space:nowrap;border:1px solid var(--blue-mid)}
+.person-tag .ptx{max-width:80px;overflow:hidden;text-overflow:ellipsis}
+.person-tag .prm{background:none;border:none;cursor:pointer;color:#a5b4fc;font-size:11px;padding:0;line-height:1;font-family:inherit}
+.person-tag .prm:hover{color:var(--blue)}
+.person-input-wrap{display:flex;gap:4px;align-items:center;margin-top:5px}
+.person-input-wrap input{flex:1;font-size:11px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;font-family:'DM Sans',sans-serif;background:var(--surface);outline:none}
+.person-input-wrap input:focus{border-color:#a5b4fc}
+.person-input-wrap button{font-size:11px;padding:3px 9px;border:1px solid var(--blue-mid);border-radius:6px;background:var(--blue-soft);color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500;white-space:nowrap}
+.person-input-wrap button:hover{background:var(--blue-mid)}
+
+/* ── Notes ── */
+.notes-cell{
+  font-size:11px;
+  color:var(--text2);
+  line-height:1.45;
+  font-family:'DM Mono',monospace;
+
+  /* 🔥 ADD THESE */
+  max-width: none;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+.notes-cell.empty-note{color:var(--border)}
+.notes-ta{width:100%;font-size:11px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-family:'DM Mono',monospace;background:var(--surface);resize:vertical;min-height:44px;outline:none;color:var(--text)}
+.notes-ta:focus{border-color:#a5b4fc}
+
+/* ── Add bar ── */
+.add-bar{padding:14px 16px;border-top:1px solid var(--border2);background:var(--surface2)}
+.add-bar-title{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.add-row{display:flex;gap:7px;flex-wrap:wrap;align-items:flex-start}
+.add-row input,.add-row select{font-size:12px;padding:6px 10px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font-family:'DM Sans',sans-serif;flex:1;min-width:100px;color:var(--text);outline:none}
+.add-row input:focus,.add-row select:focus{border-color:#a5b4fc}
+.btn-add{font-size:12px;padding:6px 18px;background:var(--navy);color:#fff;border:none;border-radius:7px;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;font-weight:600;transition:background .15s}
+.btn-add:hover{background:#1e3fa0}
+.empty{text-align:center;padding:36px;color:var(--text3);font-size:13px}
+.sub-indent{padding-left:28px!important}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginScreen" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+  <div style="background:#fff;width:100%;max-width:360px;border-radius:16px;padding:32px 28px;border:1px solid var(--border);box-shadow:var(--shadow-md);text-align:center;">
+    <div style="width:48px;height:48px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;">🔒</div>
+    <h2 style="margin-bottom:6px;color:var(--navy);font-size:18px;font-weight:700;">PSO Tracker Access</h2>
+    <p style="font-size:13px;color:var(--text3);margin-bottom:20px;">Enter your password to continue</p>
+    <input type="password" id="accessPassword" placeholder="Enter password"
+      style="width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:14px;margin-bottom:12px;font-family:'DM Sans',sans-serif;outline:none;color:var(--text)"
+      onkeydown="if(event.key==='Enter') checkPassword()">
+    <button onclick="checkPassword()" style="width:100%;padding:12px;border:none;border-radius:9px;background:var(--navy);color:#fff;font-size:14px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;">
+      Login
+    </button>
+    <div id="loginError" style="color:var(--red);font-size:12px;margin-top:10px;display:none;">Incorrect password. Please try again.</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="page-title">Development Tracker — BLUE</div>
+      <div class="page-sub">PSO Phase 2 · Real-time project visibility across Frontend, Backend &amp; Quality Assurance</div>
+      <div id="syncPill" class="sync-pill s-saving"><span class="dot"></span><span id="syncTxt">Connecting...</span></div>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <div>
+        <div class="prog-title">Overall Completion</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">Tasks where Frontend + Backend + Quality Assurance are all marked Done</div>
+      </div>
+      <div class="prog-pct" id="progPct">0%<span id="progFraction"></span></div>
+    </div>
+    <div class="prog-outer"><div class="prog-inner" id="progBar" style="width:0%"></div></div>
+    <div class="prog-breakdown" id="progBreakdown"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card sc-total">
+      <div class="stat-label">Total Tasks</div>
+      <div class="stat-val sv-total" id="sTotal">—</div>
+      <div class="stat-sub" id="sSubTotal">—</div>
+    </div>
+    <div class="stat-card sc-fe">
+      <div class="stat-label">Frontend Done</div>
+      <div class="stat-val sv-fe" id="sFeDone">—</div>
+      <div class="stat-sub" id="sFeRemain"></div>
+    </div>
+    <div class="stat-card sc-be">
+      <div class="stat-label">Backend Done</div>
+      <div class="stat-val sv-be" id="sBeDone">—</div>
+      <div class="stat-sub" id="sBeRemain"></div>
+    </div>
+    <div class="stat-card sc-qa">
+      <div class="stat-label">Quality Assurance Done</div>
+      <div class="stat-val sv-qa" id="sQaDone">—</div>
+      <div class="stat-sub" id="sQaRemain"></div>
+    </div>
+    <div class="stat-card sc-dep">
+      <div class="stat-label">Deployed</div>
+      <div class="stat-val sv-dep" id="sDeploy">—</div>
+      <div class="stat-sub">Live in production</div>
+    </div>
+    <div class="stat-card sc-inp">
+      <div class="stat-label">In Progress</div>
+      <div class="stat-val sv-inp" id="sInprog">—</div>
+      <div class="stat-sub">Any role active</div>
+    </div>
+    <div class="stat-card sc-pend">
+      <div class="stat-label">Pending</div>
+      <div class="stat-val sv-pend" id="sPend">—</div>
+      <div class="stat-sub">Any role not started</div>
+    </div>
+  </div>
+
+  <!-- Role breakdown bars -->
+  
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="fbtn active" onclick="setF('all',this)">All Tasks</button>
+    <button class="fbtn" onclick="setF('all-done',this)">Fully Complete</button>
+    <button class="fbtn" onclick="setF('fe-done',this)">Frontend Done</button>
+    <button class="fbtn" onclick="setF('be-done',this)">Backend Done</button>
+    <button class="fbtn" onclick="setF('qa-done',this)">Quality Assurance Done</button>
+    <button class="fbtn" onclick="setF('pending',this)">Has Pending</button>
+    <button class="fbtn" onclick="setF('deployed',this)">Deployed</button>
+    <button class="fbtn" onclick="setF('none',this)">No Status</button>
+    <div class="search"><input id="q" placeholder="Search tasks, interfaces, responsible persons…" oninput="render()"></div>
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:30px">#</th>
+          <th style="width:190px">Task</th>
+          <th style="width:120px">Interface</th>
+          <th style="width:80px">PRD Date</th>
+          <th style="width:110px" class="th-fe">Frontend Status</th>
+          <th style="width:110px" class="th-be">Backend Status</th>
+          <th style="width:110px" class="th-qa">Quality Assurance</th>
+          <th style="width:100px">Deployment</th>
+          <th style="width:145px">Responsible Person(s)</th>
+          <th style="width:130px">Notes</th>
+          <th style="width:120px">Actions</th>
+        </tr></thead>
+        <tbody id="tbody"><tr><td colspan="11" class="empty">Connecting to database…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="add-bar">
+      <div class="add-bar-title">Add New Task</div>
+      <div class="add-row">
+        <input id="nTask" placeholder="Task name (required)" style="min-width:160px"/>
+        <input id="nIface" placeholder="Interface" />
+        <input id="nPrd" placeholder="PRD date" style="max-width:110px"/>
+        <select id="nFe"><option value="">Frontend Status</option><option value="DONE">Done</option><option value="In Progress">In Progress</option><option value="Pending">Pending</option></select>
+        <select id="nBe"><option value="">Backend Status</option><option value="DONE">Done</option><option value="In Progress">In Progress</option><option value="Pending">Pending</option></select>
+        <select id="nQa"><option value="">Quality Assurance Status</option><option value="DONE">Done</option><option value="In Progress">In Progress</option><option value="Pending">Pending</option></select>
+        <select id="nRemarks"><option value="">Deployment Status</option><option value="Deployed">Deployed</option><option value="Testing">Testing</option><option value="In Progress">In Progress</option><option value="Not Started">Not Started</option></select>
+        <input id="nPersons" placeholder="Responsible persons (comma separated)" style="min-width:200px"/>
+        <input id="nNotes" placeholder="Notes" />
+        <button class="btn-add" onclick="addTask()">+ Add Task</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, remove, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const DB_URL = "https://pso-blue-5f0d0-default-rtdb.firebaseio.com";
+
+function blankTask(o={}){return{sno:0,task:'',iface:'',fe_status:'',be_status:'',qa_status:'',prd:'',remarks:'',persons:[],notes:'',subtasks:{},...o};}
+function blankSub(o={}){return{name:'',fe_status:'',be_status:'',qa_status:'',remarks:'',persons:[],notes:'',...o};}
+
+const DEFAULTS=[
+  blankTask({sno:1,task:'Map based routing for Driver - Online',iface:'Driver App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'Alternate routes with delivered location prompt',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'}),s2:blankSub({name:'Driver app remaining routes display',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'})}}),
+  blankTask({sno:2,task:'Map based routing for Driver - Offline',iface:'Driver App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'All visibility shown after driver arrival at warehouse',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'})}}),
+  blankTask({sno:3,task:'Map based Tracking (Customer & Cylinder) - Admin',iface:'Driver App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'Distance and time deviation calculation on admin portal',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'})}}),
+  blankTask({sno:4,task:'Interwarehouse Management - Empty & Filled',iface:'Driver App',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'Quantity reduced and adding the location',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'})}}),
+  blankTask({sno:5,task:'Marketing Flow',iface:'Driver App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',prd:'01-05-25',remarks:'Deployed'}),
+  blankTask({sno:6,task:'Digicash Live / Payment Integration'}),
+  blankTask({sno:7,task:'CRM Module'}),
+  blankTask({sno:8,task:'Email Integration for Notification',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'WhatsApp OTP alternative for Sign Up',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'}),s2:blankSub({name:'Email OTP alternative for Login',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'})}}),
+  blankTask({sno:9,task:'Logistics Management - Dashboards',fe_status:'Pending',be_status:'Pending',qa_status:'Pending'}),
+  blankTask({sno:10,task:'Security Deposit Returns',fe_status:'In Progress',be_status:'In Progress',qa_status:'Pending',subtasks:{s1:blankSub({name:'Waiting for the bank file',fe_status:'In Progress',be_status:'In Progress',qa_status:'Pending'})}}),
+  blankTask({sno:11,task:'Vendor Management',iface:'Admin Portal',fe_status:'In Progress',be_status:'In Progress',qa_status:'Pending'}),
+  blankTask({sno:12,task:'Net Gas Weight Accounting',iface:'Admin Portal',fe_status:'In Progress',be_status:'In Progress',qa_status:'Pending',subtasks:{s1:blankSub({name:'Waiting for machine integration',fe_status:'In Progress',be_status:'In Progress',qa_status:'Pending'})}}),
+  blankTask({sno:13,task:'Area Coverage Management',iface:'Admin / Customer App / Customer Web',remarks:'Deployed'}),
+  blankTask({sno:14,task:'iOS Customer App',iface:'Customer App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed'}),
+  blankTask({sno:15,task:'Corporate Customers',iface:'Customer App / Admin',fe_status:'DONE',be_status:'DONE',qa_status:'DONE',remarks:'Deployed',subtasks:{s1:blankSub({name:'Waiting for wallet amount decision',fe_status:'Pending',be_status:'Pending',qa_status:'Pending'})}}),
+  blankTask({sno:16,task:'Product Management'})
+];
+
+let liveData={};
+let expandState={};
+let filter='all';
+let editTaskKey=null,editSubKey=null,editSubParentKey=null,addSubForKey=null;
+let tempPersons={};
+
+const app=initializeApp({databaseURL:DB_URL});
+const db=getDatabase(app);
+const tasksRef=ref(db,'pso_tasks');
+
+function syncPill(state,msg){
+  const p=document.getElementById('syncPill');
+  p.className='sync-pill '+(state==='live'?'s-live':state==='saving'?'s-saving':'s-err');
+  document.getElementById('syncTxt').textContent=msg;
+}
+
+onValue(tasksRef,(snap)=>{
+  liveData=snap.val()||{};
+  syncPill('live','Live — synced');
+  render();
+},()=>{
+  syncPill('err','Connection error');
+  document.getElementById('tbody').innerHTML=`<tr><td colspan="11" class="empty">Cannot connect. Check internet connection.</td></tr>`;
+});
+
+window.seedDefaults=function(){
+  if(!confirm('Add default PSO tasks to database?'))return;
+  syncPill('saving','Loading defaults…');
+  const batch={};
+  DEFAULTS.forEach(d=>{const k=push(tasksRef).key;batch[k]=d;});
+  update(tasksRef,batch);
+};
+
+function dbSet(path,val){syncPill('saving','Saving…');set(ref(db,path),val);}
+function dbUpdate(path,val){syncPill('saving','Saving…');update(ref(db,path),val);}
+function dbRemove(path){syncPill('saving','Saving…');remove(ref(db,path));}
+
+function normPersons(p){
+  if(!p)return[];
+  if(Array.isArray(p))return p.filter(x=>x&&x.trim());
+  if(typeof p==='object')return Object.values(p).filter(x=>x&&x.trim());
+  return[];
+}
+
+// ── normalise status values from old DB records ──
+function normStatus(s){
+  if(!s)return'';
+  const l=s.toLowerCase();
+  if(l==='done')return'DONE';
+  if(l==='in progress'||l==='in-progress')return'In Progress';
+  if(l==='pending')return'Pending';
+  return s;
+}
+
+// ── Task CRUD ──
+window.addTask=function(){
+  const task=(document.getElementById('nTask').value||'').trim();
+  if(!task)return alert('Task name is required');
+  const maxSno=Object.values(liveData).reduce((m,t)=>Math.max(m,t.sno||0),0);
+  const newKey=push(tasksRef).key;
+  const persons=(document.getElementById('nPersons').value||'').split(',').map(x=>x.trim()).filter(Boolean);
+  dbSet('pso_tasks/'+newKey,{
+    sno:maxSno+1,task,
+    iface:(document.getElementById('nIface').value||'').trim(),
+    fe_status:document.getElementById('nFe').value,
+    be_status:document.getElementById('nBe').value,
+    qa_status:document.getElementById('nQa').value,
+    prd:(document.getElementById('nPrd').value||'').trim(),
+    remarks:document.getElementById('nRemarks').value,
+    persons,notes:(document.getElementById('nNotes').value||'').trim(),subtasks:{}
+  });
+  ['nTask','nIface','nPrd','nPersons','nNotes'].forEach(id=>document.getElementById(id).value='');
+  ['nFe','nBe','nQa','nRemarks'].forEach(id=>document.getElementById(id).value='');
+};
+
+window.delTask=function(key){
+  if(!confirm('Delete this task and all its subtasks?'))return;
+  dbRemove('pso_tasks/'+key);
+  if(editTaskKey===key)editTaskKey=null;
+  if(addSubForKey===key)addSubForKey=null;
+};
+
+window.startEditTask=function(key){
+  editTaskKey=key;editSubKey=null;editSubParentKey=null;addSubForKey=null;
+  tempPersons['task_'+key]=[...normPersons(liveData[key].persons)];
+  render();
+};
+window.cancelEdit=function(){editTaskKey=null;editSubKey=null;editSubParentKey=null;addSubForKey=null;tempPersons={};render();};
+
+window.saveTask=function(key){
+  const persons=tempPersons['task_'+key]||normPersons(liveData[key].persons);
+  dbUpdate('pso_tasks/'+key,{
+    task:(document.getElementById('e_task').value||'').trim()||liveData[key].task,
+    iface:(document.getElementById('e_iface').value||'').trim(),
+    fe_status:document.getElementById('e_fe').value,
+    be_status:document.getElementById('e_be').value,
+    qa_status:document.getElementById('e_qa').value,
+    prd:(document.getElementById('e_prd').value||'').trim(),
+    remarks:document.getElementById('e_remarks').value,
+    persons,notes:(document.getElementById('e_notes').value||'').trim()
+  });
+  editTaskKey=null;tempPersons={};
+};
+
+// ── Person tags ──
+window.addPersonTag=function(tempKey){
+  const inp=document.getElementById('pt_input_'+tempKey);if(!inp)return;
+  const name=(inp.value||'').trim();if(!name)return;
+  if(!tempPersons[tempKey])tempPersons[tempKey]=[];
+  if(!tempPersons[tempKey].includes(name))tempPersons[tempKey].push(name);
+  inp.value='';render();
+};
+window.removePersonTag=function(tempKey,idx){if(!tempPersons[tempKey])return;tempPersons[tempKey].splice(idx,1);render();};
+window.personInputKey=function(e,tempKey){if(e.key==='Enter'){e.preventDefault();window.addPersonTag(tempKey);}};
+
+function personTagsEditor(tempKey){
+  const persons=tempPersons[tempKey]||[];
+  const tags=persons.map((p,i)=>`<span class="person-tag"><span class="ptx" title="${esc(p)}">${esc(p)}</span><button class="prm" onclick="removePersonTag('${tempKey}',${i})">×</button></span>`).join('');
+  return `<div class="person-tags">${tags}</div><div class="person-input-wrap"><input id="pt_input_${tempKey}" placeholder="Add name then Enter" onkeydown="personInputKey(event,'${tempKey}')"/><button onclick="addPersonTag('${tempKey}')">+ Add</button></div>`;
+}
+function personTagsDisplay(persons){
+  const list=normPersons(persons);
+  if(!list.length)return'<span style="font-size:11px;color:var(--border)">—</span>';
+  return`<div class="person-tags">${list.map(p=>`<span class="person-tag"><span class="ptx" title="${esc(p)}">${esc(p)}</span></span>`).join('')}</div>`;
+}
+
+// ── Subtask CRUD ──
+window.startAddSub=function(key){
+  addSubForKey=key;editTaskKey=null;editSubKey=null;editSubParentKey=null;
+  expandState[key]=true;tempPersons['sub_new_'+key]=[];render();
+};
+window.addSub=function(taskKey){
+  const name=(document.getElementById('ns_name').value||'').trim();
+  if(!name)return alert('Subtask name is required');
+  const newKey=push(ref(db,'pso_tasks/'+taskKey+'/subtasks')).key;
+  const persons=tempPersons['sub_new_'+taskKey]||[];
+  dbSet('pso_tasks/'+taskKey+'/subtasks/'+newKey,{
+    name,
+    fe_status:document.getElementById('ns_fe').value,
+    be_status:document.getElementById('ns_be').value,
+    qa_status:document.getElementById('ns_qa').value,
+    remarks:document.getElementById('ns_remarks').value,
+    persons,notes:(document.getElementById('ns_notes').value||'').trim()
+  });
+  addSubForKey=null;tempPersons={};
+};
+window.startEditSub=function(taskKey,subKey){
+  editSubParentKey=taskKey;editSubKey=subKey;editTaskKey=null;addSubForKey=null;
+  const sub=(liveData[taskKey].subtasks||{})[subKey]||{};
+  tempPersons['sub_'+taskKey+'_'+subKey]=[...normPersons(sub.persons)];render();
+};
+window.saveSub=function(taskKey,subKey){
+  const tKey='sub_'+taskKey+'_'+subKey;
+  const persons=tempPersons[tKey]||normPersons(((liveData[taskKey].subtasks||{})[subKey]||{}).persons);
+  dbUpdate('pso_tasks/'+taskKey+'/subtasks/'+subKey,{
+    name:(document.getElementById('es_name').value||'').trim()||((liveData[taskKey].subtasks||{})[subKey]||{}).name,
+    fe_status:document.getElementById('es_fe').value,
+    be_status:document.getElementById('es_be').value,
+    qa_status:document.getElementById('es_qa').value,
+    remarks:document.getElementById('es_remarks').value,
+    persons,notes:(document.getElementById('es_notes').value||'').trim()
+  });
+  editSubKey=null;editSubParentKey=null;tempPersons={};
+};
+window.delSub=function(taskKey,subKey){if(!confirm('Delete this subtask?'))return;dbRemove('pso_tasks/'+taskKey+'/subtasks/'+subKey);};
+window.toggleExpand=function(key){expandState[key]=!expandState[key];render();};
+window.setF=function(f,btn){filter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();};
+
+// ── Helpers ──
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function roleBadge(role,rawS){
+  const s=normStatus(rawS);
+  if(!s)return'<span class="badge b-na">—</span>';
+  const sl=s.toLowerCase();
+  let cls='b-na',label=s;
+  if(sl==='done'){cls=`b-${role}-done`;label='Done';}
+  else if(sl==='in progress'){cls=`b-${role}-inp`;label='In Progress';}
+  else if(sl==='pending'){cls=`b-${role}-pend`;label='Pending';}
+  return`<span class="badge ${cls}">${label}</span>`;
+}
+
+function rBadge(r){
+  if(!r)return'<span class="badge b-na">—</span>';
+  const m={'deployed':'b-deployed','testing':'b-testing','in progress':'b-inprog-r','not started':'b-notstarted'};
+  return`<span class="badge ${m[r.toLowerCase()]||'b-na'}">${esc(r)}</span>`;
+}
+
+function roleSel(id,val,role,label){
+  const norm=normStatus(val);
+  const colors={fe:'var(--blue)',be:'var(--green)',qa:'var(--purple)'};
+  const bdrs={fe:'var(--blue-mid)',be:'var(--green-mid)',qa:'var(--purple-mid)'};
+  const style=`style="border-color:${bdrs[role]};color:${colors[role]}"`;
+  const o=(v,l)=>`<option value="${v}" ${norm===v?'selected':''}>${l}</option>`;
+  return`<select class="es" id="${id}" ${style}><option value="" ${!norm?'selected':''}>— ${label}</option>${o('DONE','Done')}${o('In Progress','In Progress')}${o('Pending','Pending')}</select>`;
+}
+function remarksSel(id,val){
+  const o=v=>`<option value="${v}" ${val===v?'selected':''}>${v}</option>`;
+  return`<select class="es" id="${id}"><option value="" ${!val?'selected':''}>— Deployment</option>${o('Deployed')}${o('Testing')}${o('In Progress')}${o('Not Started')}</select>`;
+}
+function notesCell(n){
+  if(!n)return`<span class="notes-cell empty-note">—</span>`;
+  const safe=esc(n);
+  return`<span class="notes-cell" title="${safe}">${safe}</span>`;
+}
+
+// ── Filter ──
+function taskMatchesFilter(t){
+  const fe=normStatus(t.fe_status||'').toLowerCase();
+  const be=normStatus(t.be_status||'').toLowerCase();
+  const qa=normStatus(t.qa_status||'').toLowerCase();
+  const dep=(t.remarks||'').toLowerCase();
+  if(filter==='all')return true;
+  if(filter==='all-done')return fe==='done'&&be==='done'&&qa==='done';
+  if(filter==='fe-done')return fe==='done';
+  if(filter==='be-done')return be==='done';
+  if(filter==='qa-done')return qa==='done';
+  if(filter==='pending')return fe==='pending'||be==='pending'||qa==='pending';
+  if(filter==='deployed')return dep==='deployed';
+  if(filter==='none')return!fe&&!be&&!qa;
+  return true;
+}
+
+// ── Render ──
+function render(){
+  const q=(document.getElementById('q').value||'').toLowerCase();
+  const sorted=Object.entries(liveData).sort((a,b)=>(a[1].sno||0)-(b[1].sno||0));
+  const visible=sorted.filter(([k,t])=>{
+    const subs=Object.values(t.subtasks||{});
+    const matchF=taskMatchesFilter(t);
+    const matchQ=!q||t.task.toLowerCase().includes(q)||(t.iface||'').toLowerCase().includes(q)||subs.some(s=>s.name.toLowerCase().includes(q))||normPersons(t.persons).some(p=>p.toLowerCase().includes(q));
+    return matchF&&matchQ;
+  });
+
+  const COLS=11;
+  let rows='';
+  if(!visible.length){
+    rows=`<tr><td colspan="${COLS}" class="empty">${Object.keys(liveData).length===0?'Database is empty — add a task below':'No tasks match the selected filter'}</td></tr>`;
+  } else {
+    visible.forEach(([key,t])=>{
+      const subs=Object.entries(t.subtasks||{});
+      const isExp=!!expandState[key];
+      const hasSubs=subs.length>0||addSubForKey===key;
+      const expBtn=hasSubs?`<button class="exp-btn" onclick="toggleExpand('${key}')">${isExp?'▾':'▸'}</button>`:`<span style="display:inline-block;width:16px"></span>`;
+      const subCount=subs.length?`<span class="sub-count">${subs.length}</span>`:'';
+
+      if(key===editTaskKey){
+        const tKey='task_'+key;
+        rows+=`<tr class="edit-row">
+          <td class="sno">${t.sno}</td>
+          <td><input class="ei" id="e_task" value="${esc(t.task)}"/></td>
+          <td><input class="ei" id="e_iface" value="${esc(t.iface||'')}" placeholder="Interface"/></td>
+          <td><input class="ei" id="e_prd" value="${esc(t.prd||'')}" placeholder="PRD date"/></td>
+          <td>${roleSel('e_fe',t.fe_status,'fe','Frontend')}</td>
+          <td>${roleSel('e_be',t.be_status,'be','Backend')}</td>
+          <td>${roleSel('e_qa',t.qa_status,'qa','QA')}</td>
+          <td>${remarksSel('e_remarks',t.remarks)}</td>
+          <td>${personTagsEditor(tKey)}</td>
+          <td><textarea class="notes-ta" id="e_notes" placeholder="Notes…">${esc(t.notes||'')}</textarea></td>
+          <td><div class="abtns"><button class="btn btn-save" onclick="saveTask('${key}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+        </tr>`;
+      } else {
+        rows+=`<tr class="task-row">
+          <td class="sno">${t.sno}</td>
+          <td><div style="display:flex;align-items:center;gap:3px">${expBtn}<span class="task-name">${esc(t.task)}</span>${subCount}</div></td>
+          <td style="font-size:12px;color:var(--text2)">${esc(t.iface||'')||'—'}</td>
+          <td style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace">${esc(t.prd||'')||'—'}</td>
+          <td>${roleBadge('fe',t.fe_status)}</td>
+          <td>${roleBadge('be',t.be_status)}</td>
+          <td>${roleBadge('qa',t.qa_status)}</td>
+          <td>${rBadge(t.remarks)}</td>
+          <td>${personTagsDisplay(t.persons)}</td>
+          <td>${notesCell(t.notes)}</td>
+          <td><div class="abtns">
+            <button class="btn btn-edit" onclick="startEditTask('${key}')">✎ Edit</button>
+            <button class="btn btn-sub" onclick="startAddSub('${key}')">+ Sub</button>
+            <button class="btn btn-del" onclick="delTask('${key}')">✕</button>
+          </div></td>
+        </tr>`;
+      }
+
+      if(isExp){
+        subs.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([sk,s])=>{
+          if(sk===editSubKey&&key===editSubParentKey){
+            const stKey='sub_'+key+'_'+sk;
+            rows+=`<tr class="sub-edit-row">
+              <td></td>
+              <td class="sub-indent"><input class="ei" id="es_name" value="${esc(s.name)}" style="font-size:12px"/></td>
+              <td></td><td></td>
+              <td>${roleSel('es_fe',s.fe_status,'fe','Frontend')}</td>
+              <td>${roleSel('es_be',s.be_status,'be','Backend')}</td>
+              <td>${roleSel('es_qa',s.qa_status,'qa','QA')}</td>
+              <td>${remarksSel('es_remarks',s.remarks)}</td>
+              <td>${personTagsEditor(stKey)}</td>
+              <td><textarea class="notes-ta" id="es_notes" placeholder="Notes…">${esc(s.notes||'')}</textarea></td>
+              <td><div class="abtns"><button class="btn btn-save" onclick="saveSub('${key}','${sk}')">✓ Save</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+            </tr>`;
+          } else {
+            rows+=`<tr class="sub-row">
+              <td></td>
+              <td class="sub-indent"><span class="sub-arrow">↳</span><span class="sub-name">${esc(s.name)}</span></td>
+              <td></td><td></td>
+              <td>${roleBadge('fe',s.fe_status)}</td>
+              <td>${roleBadge('be',s.be_status)}</td>
+              <td>${roleBadge('qa',s.qa_status)}</td>
+              <td>${rBadge(s.remarks)}</td>
+              <td>${personTagsDisplay(s.persons)}</td>
+              <td>${notesCell(s.notes)}</td>
+              <td><div class="abtns"><button class="btn btn-edit" onclick="startEditSub('${key}','${sk}')">✎</button><button class="btn btn-del" onclick="delSub('${key}','${sk}')">✕</button></div></td>
+            </tr>`;
+          }
+        });
+        if(addSubForKey===key){
+          const snKey='sub_new_'+key;
+          rows+=`<tr class="sub-add-row">
+            <td></td>
+            <td class="sub-indent"><input class="ei" id="ns_name" placeholder="Subtask name (required)" style="font-size:12px"/></td>
+            <td></td><td></td>
+            <td>${roleSel('ns_fe','','fe','Frontend')}</td>
+            <td>${roleSel('ns_be','','be','Backend')}</td>
+            <td>${roleSel('ns_qa','','qa','QA')}</td>
+            <td>${remarksSel('ns_remarks','')}</td>
+            <td>${personTagsEditor(snKey)}</td>
+            <td><textarea class="notes-ta" id="ns_notes" placeholder="Notes…"></textarea></td>
+            <td><div class="abtns"><button class="btn btn-save" onclick="addSub('${key}')">+ Add</button><button class="btn btn-cancel" onclick="cancelEdit()">✕</button></div></td>
+          </tr>`;
+        }
+      }
+    });
+  }
+  document.getElementById('tbody').innerHTML=rows;
+
+  // ── Stats ──
+  const allT=Object.values(liveData);
+  const total=allT.length;
+  const feDone=allT.filter(t=>normStatus(t.fe_status)==='DONE').length;
+  const beDone=allT.filter(t=>normStatus(t.be_status)==='DONE').length;
+  const qaDone=allT.filter(t=>normStatus(t.qa_status)==='DONE').length;
+  const dep=allT.filter(t=>(t.remarks||'').toLowerCase()==='deployed').length;
+  const anyInp=allT.filter(t=>normStatus(t.fe_status)==='In Progress'||normStatus(t.be_status)==='In Progress'||normStatus(t.qa_status)==='In Progress').length;
+  const anyPend=allT.filter(t=>normStatus(t.fe_status)==='Pending'||normStatus(t.be_status)==='Pending'||normStatus(t.qa_status)==='Pending').length;
+  const allDone=allT.filter(t=>normStatus(t.fe_status)==='DONE'&&normStatus(t.be_status)==='DONE'&&normStatus(t.qa_status)==='DONE').length;
+
+  const totalSubs=allT.reduce((s,t)=>s+Object.keys(t.subtasks||{}).length,0);
+
+  document.getElementById('sTotal').textContent=total;
+  document.getElementById('sSubTotal').textContent=`${totalSubs} subtask${totalSubs!==1?'s':''} across all tasks`;
+  document.getElementById('sFeDone').textContent=feDone;
+  document.getElementById('sFeRemain').textContent=`${total-feDone} remaining`;
+  document.getElementById('sBeDone').textContent=beDone;
+  document.getElementById('sBeRemain').textContent=`${total-beDone} remaining`;
+  document.getElementById('sQaDone').textContent=qaDone;
+  document.getElementById('sQaRemain').textContent=`${total-qaDone} remaining`;
+  document.getElementById('sDeploy').textContent=dep;
+  document.getElementById('sInprog').textContent=anyInp;
+  document.getElementById('sPend').textContent=anyPend;
+
+  const pct=total?Math.round(allDone/total*100):0;
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progPct').innerHTML=`${pct}%<span id="progFraction"> (${allDone} of ${total})</span>`;
+
+  // Progress breakdown pills
+  document.getElementById('progBreakdown').innerHTML=[
+    {label:'Frontend',val:feDone,total,color:'var(--blue)'},
+    {label:'Backend',val:beDone,total,color:'var(--green)'},
+    {label:'Quality Assurance',val:qaDone,total,color:'var(--purple)'},
+    {label:'Deployed',val:dep,total,color:'var(--teal)'},
+  ].map(r=>`<div class="prog-role">
+    <div class="prog-role-dot" style="background:${r.color}"></div>
+    <span>${r.label}</span>
+    <span class="prog-role-val" style="color:${r.color}">${r.val}<span style="color:var(--text3);font-weight:400"> / ${r.total}</span></span>
+  </div>`).join('');
+
+  // Role breakdown bars
+  function countStatus(arr,field,val){return arr.filter(t=>normStatus(t[field]||'').toLowerCase()===val.toLowerCase()).length;}
+  const roles=[
+    {label:'Frontend',field:'fe_status'},
+    {label:'Backend',field:'be_status'},
+    {label:'Quality Assurance',field:'qa_status'},
+  ];
+  document.getElementById('roleBars').innerHTML=roles.map(r=>{
+    const done=countStatus(allT,r.field,'done');
+    const inp=countStatus(allT,r.field,'in progress');
+    const pend=countStatus(allT,r.field,'pending');
+    const none=total-done-inp-pend;
+    const pDone=total?Math.round(done/total*100):0;
+    const pInp=total?Math.round(inp/total*100):0;
+    const pPend=total?Math.round(pend/total*100):0;
+    const pNone=100-pDone-pInp-pPend;
+    return`<div class="role-row">
+      <div class="role-row-label">${r.label}</div>
+      <div class="role-bar-wrap">
+        ${pDone?`<div class="role-bar-seg role-bar-done" style="width:${pDone}%" title="Done: ${done}">${pDone>8?done:''}</div>`:''}
+        ${pInp?`<div class="role-bar-seg role-bar-inp" style="width:${pInp}%" title="In Progress: ${inp}">${pInp>8?inp:''}</div>`:''}
+        ${pPend?`<div class="role-bar-seg role-bar-pend" style="width:${pPend}%" title="Pending: ${pend}">${pPend>8?pend:''}</div>`:''}
+        ${pNone>0?`<div class="role-bar-seg role-bar-none" style="width:${pNone}%"></div>`:''}
+      </div>
+      <div style="font-size:11px;color:var(--text3);white-space:nowrap;font-family:'DM Mono',monospace;width:80px;text-align:right">${done} done · ${inp} active · ${pend} pending</div>
+    </div>`;
+  }).join('');
+}
+
+window.checkPassword=function(){
+  const pass=document.getElementById('accessPassword').value;
+  if(pass==="011"){document.getElementById('loginScreen').style.display='none';}
+  else{document.getElementById('loginError').style.display='block';}
+};
+</script>
+</body>
+</html>
